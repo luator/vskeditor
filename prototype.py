@@ -9,12 +9,20 @@ import sys
 import typing as t
 import xml.etree.ElementTree as ET  # noqa: N817
 
+import colorama
+
+
+def style(style: str, text: str) -> str:
+    return f"{style}{text}{colorama.Style.RESET_ALL}"
+
 
 class VskEditor(cmd.Cmd):
     """VSK Editor: Update marker positions in Vicon VSK files."""
 
-    intro = "VSK Editor: Update marker positions in Vicon VSK files"
-    prompt = "> "
+    intro = style(
+        colorama.Fore.GREEN, "VSK Editor: Update marker positions in Vicon VSK files"
+    )
+    prompt = style(colorama.Fore.CYAN + colorama.Style.BRIGHT, "> ")
     vsk = None
 
     _PROMPT_FILENAME_LENGTH = 20
@@ -39,7 +47,7 @@ class VskEditor(cmd.Cmd):
         if len(filename) > self._PROMPT_FILENAME_LENGTH:
             crop_len = self._PROMPT_FILENAME_LENGTH - 3
             filename = "..." + filename[-crop_len:]
-        self.prompt = f"{filename}> "
+        self.prompt = style(colorama.Fore.CYAN + colorama.Style.BRIGHT, f"{filename}> ")
 
     def do_save(self, out_file: str) -> None:
         """Save VSK file.
@@ -205,5 +213,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    colorama.init()
+
     with contextlib.suppress(KeyboardInterrupt):
         sys.exit(main())

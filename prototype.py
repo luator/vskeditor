@@ -68,7 +68,13 @@ class VskEditor(cmd.Cmd):
             print(m)
         print()
 
-    def do_show_position(self, marker_name: str = "") -> None:
+    def do_show_all_markers(self, _arg: str) -> None:
+        """Show positions of all markers."""
+        assert self.vsk
+        for m in get_marker_names(self.vsk):
+            self.do_show_marker(m)
+
+    def do_show_marker(self, marker_name: str = "") -> None:
         """Show position of the specified marker.
 
         Args:

@@ -59,7 +59,7 @@ class VskEditor(cmd.Cmd):
                 return
 
         print(f"Write to file {out_path}.")
-        self._tree.write(out_path)
+        self._tree.write(out_path, encoding="UTF-8", xml_declaration=True)
 
     def do_list_markers(self, _arg: str) -> None:
         """List names of all markers."""

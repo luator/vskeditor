@@ -29,17 +29,37 @@ class VskEditor(cmd.Cmd):
 
     def do_load(self, vsk_file: str) -> None:
         """Load VSK file."""
-        vsk_path = pathlib.Path(vsk_file)
+        self._vsk_path = pathlib.Path(vsk_file)
 
-        tree = ET.parse(vsk_path)
-        self.vsk = tree.getroot()
+        self._tree = ET.parse(self._vsk_path)
+        self.vsk = self._tree.getroot()
 
         # Add filename to prompt
-        filename = vsk_path.name
+        filename = self._vsk_path.name
         if len(filename) > self._PROMPT_FILENAME_LENGTH:
             crop_len = self._PROMPT_FILENAME_LENGTH - 3
             filename = "..." + filename[-crop_len:]
         self.prompt = f"{filename}> "
+
+    def do_save(self, out_file: str) -> None:
+        """Save VSK file.
+
+        Args:
+            out_file: Output path.  If not set, the current file is overwritten.
+        """
+        if not out_file:
+            out_path = self._vsk_path
+        else:
+            out_path = pathlib.Path(out_file)
+
+        if out_path.exists():
+            print(f"File {out_path} already exists.  Do you want to overwrite it?")
+            overwrite = input("Overwrite? [y/N]: ")
+            if overwrite not in ("y", "Y", "yes"):
+                return
+
+        print(f"Write to file {out_path}.")
+        self._tree.write(out_path)
 
     def do_list_markers(self, _arg: str) -> None:
         """List names of all markers."""
@@ -56,23 +76,41 @@ class VskEditor(cmd.Cmd):
             marker is shown.
         """
         assert self.vsk
-        pos = {}
 
         if not marker_name:
             marker_name = self.select_marker()
 
+        pos = get_marker_position(self.vsk, marker_name)
+
+        print(marker_name)
+        print("  x: {x}\n  y: {y}\n  z: {z}".format(**pos))
+        print()
+
+    def do_update_position(self, marker_name: str = "") -> None:
+        """Update marker position.
+
+        Args:
+            marker_name: Name of the marker.  If not specified, a prompt for selecting a
+            marker is shown.
+        """
+        assert self.vsk
+
+        if not marker_name:
+            marker_name = self.select_marker()
+
+        print("Enter new positions (leave empty to keep current value)")
+
         fmt = "./Parameters/Parameter[@NAME='{}_{}']"
-        for axis in ("x", "y", "z"):
+        for axis in "xyz":
             xpath = fmt.format(marker_name, axis)
             node = self.vsk.find(xpath)
             assert node is not None, f"No parameter {xpath} found"
 
-            pos[axis] = node.attrib["VALUE"]
+            old_val = node.attrib["VALUE"]
+            new_val = prompt_float(axis, float(old_val))
 
-        print()
-        print(marker_name)
-        print("  x: {x}\n  y: {y}\n  z: {z}".format(**pos))
-        print()
+            node.attrib["VALUE"] = str(new_val)
+            node.attrib["PRIOR"] = str(new_val)
 
     def select_marker(self) -> str:
         """Select one of the markers of the loaded file using an interactive prompt.
@@ -92,6 +130,7 @@ class VskEditor(cmd.Cmd):
                 if marker_idx < 0 or marker_idx >= len(markers):
                     raise ValueError("Out of range")
 
+                print()
                 return markers[marker_idx]
             except ValueError as e:
                 print(f"Invalid input: {e}")
@@ -107,6 +146,35 @@ def get_marker_names(root: ET.Element) -> t.List[str]:
     # convert to dict with fromkeys to get rid of duplicates while preserving order
     names = list(dict.fromkeys(names).keys())
     return names
+
+
+def get_marker_position(root: ET.Element, marker_name: str) -> t.Dict[str, float]:
+    """Get x,y,z-position of a marker."""
+    pos = {}
+    fmt = "./Parameters/Parameter[@NAME='{}_{}']"
+    for axis in "xyz":
+        xpath = fmt.format(marker_name, axis)
+        node = root.find(xpath)
+        assert node is not None, f"No parameter {xpath} found"
+
+        pos[axis] = float(node.attrib["VALUE"])
+
+    return pos
+
+
+def prompt_float(name: str, default: float) -> float:
+    """Prompt for float value.  Default is used on empty input."""
+    input_val = input(f"{name} [{default}]: ")
+    if input_val == "":
+        val = default
+    else:
+        try:
+            val = float(input_val)
+        except ValueError as e:
+            print(f"Invalid input: {e}")
+            val = prompt_float(name, default)
+
+    return val
 
 
 def main() -> int:

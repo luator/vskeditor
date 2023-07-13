@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Prototype VSK file editor."""
+"""Simple VSK file editor to adjust marker positions.
+
+Runs a simple command line where VSK files can be loaded to display and modify marker
+positions.
+"""
 import argparse
 import cmd
 import contextlib
@@ -13,6 +17,7 @@ import colorama
 
 
 def style(style: str, text: str) -> str:
+    """Apply colorama style on text and add reset code at the end."""
     return f"{style}{text}{colorama.Style.RESET_ALL}"
 
 
@@ -20,7 +25,11 @@ class VskEditor(cmd.Cmd):
     """VSK Editor: Update marker positions in Vicon VSK files."""
 
     intro = style(
-        colorama.Fore.GREEN, "VSK Editor: Update marker positions in Vicon VSK files"
+        colorama.Fore.GREEN,
+        (
+            "VSK Editor: Update marker positions in Vicon VSK files\n"
+            "Enter '?' for help.\n"
+        ),
     )
     prompt = style(colorama.Fore.CYAN + colorama.Style.BRIGHT, "> ")
     vsk = None

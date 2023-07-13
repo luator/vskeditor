@@ -25,7 +25,7 @@ class VskEditor(cmd.Cmd):
     prompt = style(colorama.Fore.CYAN + colorama.Style.BRIGHT, "> ")
     vsk = None
 
-    _PROMPT_FILENAME_LENGTH = 20
+    _PROMPT_FILENAME_LENGTH = 30
 
     def do_quit(self, _arg: str) -> bool:
         """Quit application."""
@@ -46,7 +46,8 @@ class VskEditor(cmd.Cmd):
         filename = self._vsk_path.name
         if len(filename) > self._PROMPT_FILENAME_LENGTH:
             crop_len = self._PROMPT_FILENAME_LENGTH - 3
-            filename = "..." + filename[-crop_len:]
+            part_len = crop_len // 2 - 1
+            filename = f"{filename[:part_len]}..{filename[-part_len:]}"
         self.prompt = style(colorama.Fore.CYAN + colorama.Style.BRIGHT, f"{filename}> ")
 
     def do_save(self, out_file: str) -> None:

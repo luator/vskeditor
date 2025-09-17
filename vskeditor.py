@@ -111,7 +111,7 @@ class VskEditor(cmd.Cmd):
 
         pos = get_marker_position(self.vsk, marker_name)
 
-        print(marker_name)
+        print(f"{marker_name}:")
         print("  x: {x}\n  y: {y}\n  z: {z}".format(**pos))
         print()
 

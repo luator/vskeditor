@@ -28,13 +28,13 @@ file.
 vskeditor is just a single standalone script, so you can run it directly.  However, it
 uses colorama, so that needs to be installed in your environment:
 ```
-pip install colorama
+$ pip install colorama
 ```
 
 Alternative, you can run the script with [uv](https://docs.astral.sh/uv/) and don't need
 to worry about dependencies:
 ```
-uv run ./vskeditor.py
+$ uv run ./vskeditor.py
 ```
 
 
@@ -53,11 +53,11 @@ object.vsk> list_markers
 ```
 Then for each marker, call
 ```
-update_position <marker name>
+object.vsk> update_position <marker name>
 ```
 and enter the desired x/y/z positions.
 
 Finally, save with
 ```
-save <output path>
+object.vsk> save <output path>
 ```

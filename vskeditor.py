@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# /// script
+# dependencies = [
+#     "colorama",
+# ]
+# ///
 """Simple VSK file editor to adjust marker positions.
 
 Runs a simple command line where VSK files can be loaded to display and modify marker

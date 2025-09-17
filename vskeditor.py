@@ -16,7 +16,7 @@ import logging
 import pathlib
 import sys
 import typing as t
-import xml.etree.ElementTree as ET  # noqa: N817
+import xml.etree.ElementTree as ET
 
 import colorama
 
@@ -86,14 +86,14 @@ class VskEditor(cmd.Cmd):
 
     def do_list_markers(self, _arg: str) -> None:
         """List names of all markers."""
-        assert self.vsk
+        assert self.vsk is not None
         for m in get_marker_names(self.vsk):
             print(m)
         print()
 
     def do_show_all_markers(self, _arg: str) -> None:
         """Show positions of all markers."""
-        assert self.vsk
+        assert self.vsk is not None
         for m in get_marker_names(self.vsk):
             self.do_show_marker(m)
 
@@ -104,7 +104,7 @@ class VskEditor(cmd.Cmd):
             marker_name: Name of the marker.  If not specified, a prompt for selecting a
             marker is shown.
         """
-        assert self.vsk
+        assert self.vsk is not None
 
         if not marker_name:
             marker_name = self.select_marker()
@@ -122,7 +122,7 @@ class VskEditor(cmd.Cmd):
             marker_name: Name of the marker.  If not specified, a prompt for selecting a
             marker is shown.
         """
-        assert self.vsk
+        assert self.vsk is not None
 
         if not marker_name:
             marker_name = self.select_marker()
@@ -147,7 +147,7 @@ class VskEditor(cmd.Cmd):
         Returns:
             Name of the selected marker.
         """
-        assert self.vsk
+        assert self.vsk is not None
         print("Select Marker:")
         markers = get_marker_names(self.vsk)
         for i, m in enumerate(markers):
